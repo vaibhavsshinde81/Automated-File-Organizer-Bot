@@ -1,0 +1,67 @@
+name: File Organizer Demo
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  file-organizer:
+    runs-on: windows-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+
+      - name: Build and run file organizer
+        shell: pwsh
+        run: |
+          dotnet new console -lang VB -o Demo
+
+          $source = Get-Content Organizer.vb.txt -Raw
+
+          @"
+          Module Program
+              Sub Main()
+                  Dim inputFolder As String = System.IO.Path.GetFullPath("Input")
+                  $source
+              End Sub
+          End Module
+          "@ | Set-Content Demo/Program.vb
+
+          dotnet run --project Demo
+
+          if ($LASTEXITCODE -ne 0) {
+              throw "Execution failed"
+          }
+
+      - name: Verify organized files
+        shell: pwsh
+        run: |
+          $expected = @(
+              "Input/Documents/notes.txt",
+              "Input/Images/pixel.png",
+              "Input/Spreadsheets/data.csv",
+              "Input/Others/example.log"
+          )
+
+          foreach ($file in $expected) {
+              if (!(Test-Path $file)) {
+                  throw "Missing file: $file"
+              }
+              Write-Host "PASS: $file"
+          }
+
+          Write-Host "All tests passed!"
+          Get-ChildItem Input -Recurse
+
+      - name: Upload organized output
+        uses: actions/upload-artifact@v4
+        with:
+          name: Organized-Files
+          path: Input/
