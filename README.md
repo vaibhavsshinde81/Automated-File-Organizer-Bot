@@ -1,5 +1,8 @@
 # Automated File Organizer Bot
 
+[![File Organizer Demo](https://github.com/vaibhavsshinde81/Automated-File-Organizer-Bot/actions/workflows/demo.yml/badge.svg)](https://github.com/vaibhavsshinde81/Automated-File-Organizer-Bot/actions/workflows/demo.yml)
+
+
 A beginner-friendly RPA workflow that organizes files into folders based on their extensions using UiPath Studio and VB.NET file handling.
 
 ## Features
