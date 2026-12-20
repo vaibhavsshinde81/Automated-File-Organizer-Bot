@@ -1,0 +1,16 @@
+<Activity x:Class="Main" xmlns="http://schemas.microsoft.com/netfx/2009/xaml/activities" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:ui="http://schemas.uipath.com/workflow/activities" xmlns:scg="clr-namespace:System.Collections.Generic;assembly=System.Private.CoreLib">
+  <Sequence DisplayName="Automated File Organizer Bot">
+    <Sequence.Variables>
+      <Variable x:TypeArguments="x:String" Name="inputFolder" />
+    </Sequence.Variables>
+    <Assign DisplayName="Set input folder">
+      <Assign.To><OutArgument x:TypeArguments="x:String">[inputFolder]</OutArgument></Assign.To>
+      <Assign.Value><InArgument x:TypeArguments="x:String">[System.IO.Path.GetFullPath("Input")]</InArgument></Assign.Value>
+    </Assign>
+    <ui:InvokeCode DisplayName="Organize files by extension" Code='Dim files = System.IO.Directory.GetFiles(inputFolder)&#10;For Each filePath As String In files&#10;    Try&#10;        Dim category As String&#10;        Select Case System.IO.Path.GetExtension(filePath).ToLowerInvariant()&#10;            Case ".pdf", ".docx", ".txt"&#10;                category = "Documents"&#10;            Case ".jpg", ".png", ".jpeg"&#10;                category = "Images"&#10;            Case ".mp4", ".avi"&#10;                category = "Videos"&#10;            Case ".xlsx", ".csv"&#10;                category = "Spreadsheets"&#10;            Case ".zip", ".rar"&#10;                category = "Archives"&#10;            Case Else&#10;                category = "Others"&#10;        End Select&#10;        Dim folder = System.IO.Path.Combine(inputFolder, category)&#10;        System.IO.Directory.CreateDirectory(folder)&#10;        Dim destination = System.IO.Path.Combine(folder, System.IO.Path.GetFileName(filePath))&#10;        Dim counter As Integer = 1&#10;        While System.IO.File.Exists(destination)&#10;            destination = System.IO.Path.Combine(folder, System.IO.Path.GetFileNameWithoutExtension(filePath) &amp; "_" &amp; counter.ToString() &amp; System.IO.Path.GetExtension(filePath))&#10;            counter += 1&#10;        End While&#10;        System.IO.File.Move(filePath, destination)&#10;        System.Console.WriteLine("Moved: " &amp; destination)&#10;    Catch ex As System.Exception&#10;        System.Console.WriteLine("Failed: " &amp; filePath &amp; " - " &amp; ex.Message)&#10;    End Try&#10;Next'>
+      <ui:InvokeCode.Arguments>
+        <InArgument x:TypeArguments="x:String" x:Key="inputFolder">[inputFolder]</InArgument>
+      </ui:InvokeCode.Arguments>
+    </ui:InvokeCode>
+  </Sequence>
+</Activity>

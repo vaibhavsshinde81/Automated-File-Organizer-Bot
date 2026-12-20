@@ -1,0 +1,20 @@
+{
+  "name": "AutomatedFileOrganizerBot",
+  "description": "Organize files by extension",
+  "main": "Main.xaml",
+  "dependencies": {
+    "UiPath.System.Activities": "[24.10.0]"
+  },
+  "schemaVersion": "4.0",
+  "studioVersion": "24.10.0.0",
+  "projectVersion": "1.0.0",
+  "expressionLanguage": "VisualBasic",
+  "targetFramework": "Windows",
+  "designOptions": {
+    "outputType": "Process"
+  },
+  "runtimeOptions": {
+    "autoDispose": false,
+    "requiresUserInteraction": false
+  }
+}

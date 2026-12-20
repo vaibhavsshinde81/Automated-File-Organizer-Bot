@@ -1,0 +1,32 @@
+Dim files = System.IO.Directory.GetFiles(inputFolder)
+For Each filePath As String In files
+    Try
+        Dim category As String
+        Select Case System.IO.Path.GetExtension(filePath).ToLowerInvariant()
+            Case ".pdf", ".docx", ".txt"
+                category = "Documents"
+            Case ".jpg", ".png", ".jpeg"
+                category = "Images"
+            Case ".mp4", ".avi"
+                category = "Videos"
+            Case ".xlsx", ".csv"
+                category = "Spreadsheets"
+            Case ".zip", ".rar"
+                category = "Archives"
+            Case Else
+                category = "Others"
+        End Select
+        Dim folder = System.IO.Path.Combine(inputFolder, category)
+        System.IO.Directory.CreateDirectory(folder)
+        Dim destination = System.IO.Path.Combine(folder, System.IO.Path.GetFileName(filePath))
+        Dim counter As Integer = 1
+        While System.IO.File.Exists(destination)
+            destination = System.IO.Path.Combine(folder, System.IO.Path.GetFileNameWithoutExtension(filePath) & "_" & counter.ToString() & System.IO.Path.GetExtension(filePath))
+            counter += 1
+        End While
+        System.IO.File.Move(filePath, destination)
+        System.Console.WriteLine("Moved: " & destination)
+    Catch ex As System.Exception
+        System.Console.WriteLine("Failed: " & filePath & " - " & ex.Message)
+    End Try
+Next
